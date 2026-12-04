@@ -399,7 +399,7 @@
       return (c.pass ? "✓ " : "✗ ") + c.name + " " + (c.value === null ? "未標示" : fmtV(c.value) + "g") + (c.note ? "（" + c.note + "）" : "");
     });
     return (rec.name || "這個商品") + "\n" + stars + " " + r.verdict.text + "\n（以" + BASIS_LABEL[rec.basis || "serving"] + "計分）\n" +
-      lines.join("\n") + "\n\n用五個 5 法則評評看 👉 " + cleanUrl();
+      lines.join("\n") + "\n\n用五個 5 法則評評看 👉 " + cleanUrl() + "?openExternalBrowser=1";
   }
   $("btn-share").addEventListener("click", function () {
     location.href = "https://line.me/R/share?text=" + encodeURIComponent(shareText());
