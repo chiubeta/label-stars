@@ -313,3 +313,15 @@ label.check.is-ai { background: var(--ai); border-radius: 10px; padding-left: 8p
 .wait-text { font-family: var(--serif); font-size: 22px; font-weight: 700; margin-top: 18px; }
 .wait-sub { font-size: 15px; color: var(--ink-soft); margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) { .wait-fox { animation: fox-frames 1.76s infinite step-end; } }
+
+/* ---------- 網頁內相機（LINE 內建瀏覽器用） ---------- */
+.cam { position: fixed; inset: 0; z-index: 100; background: #000; display: flex; flex-direction: column; }
+.cam video { flex: 1; width: 100%; min-height: 0; object-fit: contain; background: #000; }
+.cam-tip { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 18px); left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font-size: 17px; font-weight: 700; white-space: nowrap; }
+.cam-err { position: absolute; top: 40%; left: 20px; right: 20px; margin: 0; padding: 16px; border-radius: 12px; background: rgba(0,0,0,.75); color: #fff; font-size: 16px; line-height: 1.6; text-align: center; }
+.cam-bar { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px calc(env(safe-area-inset-bottom, 0px) + 22px); background: #000; }
+.cam-side { min-width: 64px; padding: 10px 6px; border: 0; background: none; color: #fff; font-size: 17px; cursor: pointer; }
+.cam-shot { width: 76px; height: 76px; border-radius: 50%; border: 5px solid rgba(255,255,255,.55); background: #fff; background-clip: padding-box; cursor: pointer; }
+.cam-shot:active { transform: scale(.94); }
+.cam-shot:disabled { opacity: .4; }
+.cam-open { overflow: hidden; }

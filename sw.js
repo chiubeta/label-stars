@@ -2,7 +2,7 @@
  * 做法：整個版本的檔案一次快取好才換手，執行中只讀這個版本的快取，不在背景零碎覆寫，
  * 所以不會出現新版 HTML 配舊版 JS。快取名稱有專案前綴，只清自己的舊版本。 */
 var PREFIX = "label-stars-";
-var VERSION = PREFIX + "v16";
+var VERSION = PREFIX + "v17";
 var FILES = [
   "./", "index.html", "style.css", "app.js", "score.js", "config.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",

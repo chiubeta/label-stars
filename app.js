@@ -668,24 +668,58 @@
     });
   }
 
-  // 拍照：直接開相機一次一張 → 先拍營養標示，再問要不要拍成分表；相簿可一次選 2 張
-  var firstShot = null;
+  // 拍照：一次一張 → 先拍營養標示，再問要不要拍成分表；相簿可一次選 2 張
+  // LINE 內建瀏覽器會忽略 capture（只跳相簿），所以在 LINE 裡改用網頁自己開相機
+  var firstShot = null, camStream = null;
+  var liveCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) &&
+    (isLine || /[?&]cam=1(&|$)/.test(location.search));
   function setFirstShot(f) {
     firstShot = f;
     $("photo-next").hidden = !f;
     $("photo-hint").hidden = !!f;
     $("btn-photo").textContent = f ? "📷 再拍成分表" : "📷 拍標籤";
   }
+  function gotShot(f) {
+    if (!firstShot) { setFirstShot(f); return; }
+    var pair = [firstShot, f]; setFirstShot(null); runAI(pair);
+  }
+  function openCam() {
+    $("cam-tip").textContent = firstShot ? "對準成分表" : "對準營養標示";
+    $("cam-err").hidden = true;
+    $("cam-shot").disabled = true;
+    $("cam").hidden = false;
+    document.body.classList.add("cam-open");
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false
+    }).then(function (s) {
+      if ($("cam").hidden) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+      camStream = s;
+      var v = $("cam-video");
+      v.srcObject = s;
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      $("cam-shot").disabled = false;
+    }).catch(function () {
+      $("cam-err").textContent = "相機打不開（可能沒有允許使用相機）。可以按「相簿」選照片，或從右上角選單改用手機瀏覽器開啟。";
+      $("cam-err").hidden = false;
+    });
+  }
+  function closeCam() {
+    if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; }
+    $("cam-video").srcObject = null;
+    $("cam").hidden = true;
+    document.body.classList.remove("cam-open");
+  }
   if (CFG.aiEndpoint) {
     $("ai-box").hidden = false;
-    $("btn-photo").addEventListener("click", function () { $("photo-input").click(); });
+    $("btn-photo").addEventListener("click", function () {
+      if (liveCam) openCam(); else $("photo-input").click();
+    });
     $("btn-album").addEventListener("click", function () { $("album-input").click(); });
     $("photo-input").addEventListener("change", function () {
       var f = this.files && this.files[0];
       this.value = "";
-      if (!f) return;
-      if (!firstShot) { setFirstShot(f); return; }
-      var pair = [firstShot, f]; setFirstShot(null); runAI(pair);
+      if (f) gotShot(f);
     });
     $("btn-photo-go").addEventListener("click", function () {
       if (!firstShot) return;
@@ -696,6 +730,18 @@
       this.value = "";
       if (fs.length) { setFirstShot(null); runAI(fs); }
     });
+    $("cam-shot").addEventListener("click", function () {
+      var v = $("cam-video");
+      if (!v.videoWidth) return;
+      var c = document.createElement("canvas");
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      $("cam-shot").disabled = true;
+      c.toBlob(function (b) { closeCam(); if (b) gotShot(b); }, "image/jpeg", 0.92);
+    });
+    $("cam-cancel").addEventListener("click", closeCam);
+    $("cam-album").addEventListener("click", function () { closeCam(); $("album-input").click(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("cam").hidden) closeCam(); });
   }
 
   /* ---------- 示範模式（?demo=1）：模擬 AI 讀到標籤＋成分表 ---------- */

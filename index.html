@@ -156,6 +156,17 @@
   </div>
 </div>
 
+<div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="相機" hidden>
+  <video id="cam-video" playsinline muted autoplay></video>
+  <p class="cam-tip" id="cam-tip">對準營養標示</p>
+  <p class="cam-err" id="cam-err" hidden></p>
+  <div class="cam-bar">
+    <button class="cam-side" id="cam-cancel" type="button">取消</button>
+    <button class="cam-shot" id="cam-shot" type="button" aria-label="拍照"></button>
+    <button class="cam-side" id="cam-album" type="button">相簿</button>
+  </div>
+</div>
+
 <script src="config.js"></script>
 <script src="score.js"></script>
 <script src="app.js"></script>
