@@ -668,7 +668,7 @@
     });
   }
 
-  // 拍照：一次一張 → 先拍營養標示，再問要不要拍成分表；相簿可一次選 2 張
+  // 拍照：一次一張，順序不限（AI 自己分辨哪張是營養標示、哪張是成分表）→ 拍完問要不要再拍一張；相簿可一次選 2 張
   // LINE 內建瀏覽器會忽略 capture（只跳相簿），所以在 LINE 裡改用網頁自己開相機
   var firstShot = null, camStream = null;
   var liveCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) &&
@@ -677,14 +677,14 @@
     firstShot = f;
     $("photo-next").hidden = !f;
     $("photo-hint").hidden = !!f;
-    $("btn-photo").textContent = f ? "📷 再拍成分表" : "📷 拍標籤";
+    $("btn-photo").textContent = f ? "📷 再拍一張" : "📷 拍標籤";
   }
   function gotShot(f) {
     if (!firstShot) { setFirstShot(f); return; }
     var pair = [firstShot, f]; setFirstShot(null); runAI(pair);
   }
   function openCam() {
-    $("cam-tip").textContent = firstShot ? "對準成分表" : "對準營養標示";
+    $("cam-tip").textContent = firstShot ? "拍另一面（營養標示或成分表）" : "對準營養標示或成分表";
     $("cam-err").hidden = true;
     $("cam-shot").disabled = true;
     $("cam").hidden = false;

@@ -45,10 +45,11 @@
     </div>
     <input id="photo-input" type="file" accept="image/*" capture="environment" hidden>
     <input id="album-input" type="file" accept="image/*" multiple hidden>
-    <p class="hint" id="photo-hint">先拍營養標示，再拍成分表・<button class="link-btn" id="btn-album" type="button">從相簿選</button></p>
+    <p class="hint" id="photo-hint">營養標示、成分表都要拍到（同一張也可以）・<button class="link-btn" id="btn-album" type="button">從相簿選</button></p>
     <div class="photo-next" id="photo-next" hidden>
-      <p class="pn-done">✓ 營養標示拍好了</p>
-      <button class="btn btn-ghost" id="btn-photo-go" type="button">沒有成分表，直接判讀</button>
+      <p class="pn-done">✓ 拍好 1 張了</p>
+      <p class="pn-sub">營養標示和成分表在不同面，就再拍一張</p>
+      <button class="btn btn-ghost" id="btn-photo-go" type="button">這張就夠了，直接判讀</button>
     </div>
     <p class="ai-status" id="ai-status" role="status" aria-live="polite" hidden></p>
   </div>
@@ -159,7 +160,7 @@
 
 <div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="相機" hidden>
   <video id="cam-video" playsinline muted autoplay></video>
-  <p class="cam-tip" id="cam-tip">對準營養標示</p>
+  <p class="cam-tip" id="cam-tip">對準營養標示或成分表</p>
   <p class="cam-err" id="cam-err" hidden></p>
   <div class="cam-bar">
     <button class="cam-side" id="cam-cancel" type="button">取消</button>
