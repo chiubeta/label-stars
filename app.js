@@ -665,14 +665,37 @@
       clearTimeout(killer);
       if (seq !== aiSeq) return;
       setBusy(false);
-      $("photo-input").value = "";
     });
   }
 
+  // 拍照：直接開相機一次一張 → 先拍營養標示，再問要不要拍成分表；相簿可一次選 2 張
+  var firstShot = null;
+  function setFirstShot(f) {
+    firstShot = f;
+    $("photo-next").hidden = !f;
+    $("photo-hint").hidden = !!f;
+    $("btn-photo").textContent = f ? "📷 再拍成分表" : "📷 拍標籤";
+  }
   if (CFG.aiEndpoint) {
     $("ai-box").hidden = false;
     $("btn-photo").addEventListener("click", function () { $("photo-input").click(); });
-    $("photo-input").addEventListener("change", function () { runAI(this.files); });
+    $("btn-album").addEventListener("click", function () { $("album-input").click(); });
+    $("photo-input").addEventListener("change", function () {
+      var f = this.files && this.files[0];
+      this.value = "";
+      if (!f) return;
+      if (!firstShot) { setFirstShot(f); return; }
+      var pair = [firstShot, f]; setFirstShot(null); runAI(pair);
+    });
+    $("btn-photo-go").addEventListener("click", function () {
+      if (!firstShot) return;
+      var one = [firstShot]; setFirstShot(null); runAI(one);
+    });
+    $("album-input").addEventListener("change", function () {
+      var fs = Array.prototype.slice.call(this.files || []);
+      this.value = "";
+      if (fs.length) { setFirstShot(null); runAI(fs); }
+    });
   }
 
   /* ---------- 示範模式（?demo=1）：模擬 AI 讀到標籤＋成分表 ---------- */

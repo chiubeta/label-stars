@@ -42,8 +42,13 @@
       </div>
       <button class="btn btn-sage btn-big" id="btn-photo" type="button">📷 拍標籤</button>
     </div>
-    <input id="photo-input" type="file" accept="image/*" multiple hidden>
-    <p class="hint">可以一次拍 2 張：營養標示＋成分表</p>
+    <input id="photo-input" type="file" accept="image/*" capture="environment" hidden>
+    <input id="album-input" type="file" accept="image/*" multiple hidden>
+    <p class="hint" id="photo-hint">先拍營養標示，再拍成分表・<button class="link-btn" id="btn-album" type="button">從相簿選</button></p>
+    <div class="photo-next" id="photo-next" hidden>
+      <p class="pn-done">✓ 營養標示拍好了</p>
+      <button class="btn btn-ghost" id="btn-photo-go" type="button">沒有成分表，直接判讀</button>
+    </div>
     <p class="ai-status" id="ai-status" role="status" aria-live="polite" hidden></p>
   </div>
 

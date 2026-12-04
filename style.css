@@ -256,6 +256,9 @@ label.check.is-ai { background: var(--ai); border-radius: 10px; padding-left: 8p
 
 /* 吉祥物小狐狸：趴在「拍標籤」按鈕上緣，輕輕呼吸 */
 .photo-wrap { position: relative; }
+.link-btn { background: none; border: 0; padding: 4px 2px; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.photo-next { margin-top: 10px; }
+.pn-done { font-size: 15px; font-weight: 700; color: var(--ink); text-align: center; }
 .fox { position: absolute; left: 50%; bottom: 100%; width: 99px; height: 60px; margin: 0 0 -9px -50px; z-index: 2; pointer-events: none; }
 .fox img { position: absolute; display: block; }
 .fox-tail { left: 0; top: 0; width: 99px; height: 60px; transform-origin: 70.8% 93.6%; animation: fox-wag 5.4s ease-in-out infinite; }
