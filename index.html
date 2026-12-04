@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#ebe6e0">
+<meta name="description" content="對照營養標示填入數字，用五個 5 法則替食品打星等">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="標籤評分">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<title>標籤評分</title>
+</head>
+<body>
+
+<!-- ========== 輸入頁 ========== -->
+<section id="screen-input" class="screen active">
+  <div class="wait" aria-hidden="true">
+    <div class="wait-fox"></div>
+    <p class="wait-text">小狐狸幫你看標籤中…</p>
+    <p class="wait-sub">大約 3～10 秒</p>
+  </div>
+  <div class="topbar">
+    <button class="chip" id="btn-install" type="button">📲 放到桌面</button>
+    <button class="chip" id="btn-history" type="button">📒 我的紀錄</button>
+  </div>
+
+
+  <div id="ai-box" class="card ai-box" hidden>
+    <div class="photo-wrap">
+      <div class="fox" aria-hidden="true">
+        <img class="fox-tail" src="img/fox-lie-tail.png" alt="" width="99" height="60">
+        <div class="fox-body">
+          <img src="img/fox-lie-body.png" alt="" width="99" height="60">
+          <img class="fox-blink" src="img/fox-lie-blink.png" alt="" width="43" height="21">
+        </div>
+      </div>
+      <button class="btn btn-sage btn-big" id="btn-photo" type="button">📷 拍標籤</button>
+    </div>
+    <input id="photo-input" type="file" accept="image/*" multiple hidden>
+    <p class="hint">可以一次拍 2 張：營養標示＋成分表</p>
+    <p class="ai-status" id="ai-status" role="status" aria-live="polite" hidden></p>
+  </div>
+
+  <div id="ai-banner" class="banner" hidden>AI 幫你填好了，請對照標籤確認<b>黃色欄位</b></div>
+
+  <form class="card form" id="form" autocomplete="off" novalidate>
+    <label class="field name-field">
+      <span class="f-label">商品名稱 <small>（選填）</small></span>
+      <input type="text" id="f-name" maxlength="30" placeholder="例如：燕麥奶">
+    </label>
+
+    <div class="f-head" id="f-head">每份含有</div>
+    <label class="field num"><span class="f-label">蛋白質</span><input type="text" inputmode="decimal" id="f-protein" data-key="protein"><span class="unit">公克</span></label>
+    <label class="field num"><span class="f-label">脂肪</span><input type="text" inputmode="decimal" id="f-fat" data-key="fat"><span class="unit">公克</span></label>
+    <label class="field num"><span class="f-label">碳水化合物</span><input type="text" inputmode="decimal" id="f-carbs" data-key="carbs"><span class="unit">公克</span></label>
+    <label class="field num"><span class="f-label">糖</span><input type="text" inputmode="decimal" id="f-sugar" data-key="sugar"><span class="unit">公克</span></label>
+    <div class="field num fiber-field">
+      <label class="f-label" for="f-fiber">膳食纖維</label>
+      <input type="text" inputmode="decimal" id="f-fiber" data-key="fiber">
+      <span class="unit">公克</span>
+      <button type="button" class="toggle" id="t-nofiber" aria-pressed="false">標籤上沒寫</button>
+    </div>
+
+    <details class="more" id="more">
+      <summary>更多選項（份數、好脂肪、乳製品…）</summary>
+      <label class="field num" id="servings-field"><span class="f-label">本包裝含</span><input type="text" inputmode="decimal" id="f-servings"><span class="unit">份</span></label>
+      <label class="field num"><span class="f-label">糖醇 <small>（有寫才填）</small></span><input type="text" inputmode="decimal" id="f-alcohol"><span class="unit">公克</span></label>
+      <label class="check"><input type="checkbox" id="f-goodfat"> 這是堅果、橄欖油這類<b>好脂肪</b></label>
+      <label class="check"><input type="checkbox" id="f-dairy"> 這是<b>乳製品</b>（牛奶、優格…）</label>
+      <label class="field area">
+        <span class="f-label">成分表 <small>（選填，可貼上文字）</small></span>
+        <textarea id="f-ingredients" rows="3" placeholder="例如：水、燕麥、芥花油、麥芽糊精、海鹽"></textarea>
+      </label>
+    </details>
+
+    <div id="warn" class="warn" aria-live="polite" hidden></div>
+  </form>
+
+  <div class="sticky">
+    <span id="progress" aria-live="polite">已填 0 / 5 項</span>
+    <button class="btn btn-sage" id="btn-go" type="button" disabled>看結果 ⭐</button>
+  </div>
+</section>
+
+<!-- ========== 結果頁 ========== -->
+<section id="screen-result" class="screen">
+  <div class="topbar">
+    <button class="chip" id="btn-back" type="button">← 再評一個</button>
+    <span class="skip-hint" id="skip-hint">點一下畫面可以跳過動畫</span>
+  </div>
+
+  <h2 class="r-name a-item" id="r-name" tabindex="-1"></h2>
+
+  <div class="card r-label a-item" id="r-label">
+    <div class="r-head" id="r-head">營養標示（每份）</div>
+    <ul class="r-rows" id="r-rows"></ul>
+    <div class="r-calc a-item" id="r-calc"></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <div class="after a-item" id="after">
+    <div class="radar-wrap" id="radar"></div>
+    <ul class="notes" id="notes"></ul>
+    <div class="tip" id="tip"></div>
+
+    <div class="card detective" id="detective"></div>
+
+    <div class="actions">
+      <button class="btn btn-line" id="btn-share" type="button">傳到 LINE</button>
+      <button class="btn btn-rose" id="btn-image" type="button">存成圖片</button>
+    </div>
+    <button class="btn btn-ghost" id="btn-again" type="button">再評一個</button>
+  </div>
+</section>
+
+<!-- ========== 紀錄頁 ========== -->
+<section id="screen-history" class="screen">
+  <div class="topbar">
+    <button class="chip" id="btn-hist-back" type="button">← 回去</button>
+  </div>
+  <h2 class="h2" id="hist-title" tabindex="-1">我的紀錄</h2>
+  <p class="hint">紀錄只存在這支手機上，不會上傳。</p>
+  <ul class="hist" id="hist"></ul>
+</section>
+
+<!-- ========== 放到桌面說明 ========== -->
+<div class="sheet" id="sheet-install" hidden>
+  <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="sh-install-t">
+    <h3 id="sh-install-t" tabindex="-1">放到手機桌面</h3>
+    <div id="install-content"></div>
+    <button class="btn btn-ghost" data-close type="button">關閉</button>
+  </div>
+</div>
+
+<!-- ========== 存成圖片 ========== -->
+<div class="sheet" id="sheet-image" hidden>
+  <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="sh-image-t">
+    <h3 id="sh-image-t" tabindex="-1">長按圖片即可儲存或分享</h3>
+    <img id="share-img" alt="評分結果圖">
+    <a class="btn btn-sage" id="dl-img" download="label-stars.png">下載圖片</a>
+    <button class="btn btn-ghost" data-close type="button">關閉</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

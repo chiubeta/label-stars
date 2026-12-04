@@ -1,0 +1,12 @@
+# 只上線網頁本體；型錄頁、吉祥物原圖、工具、GAS 原始碼、審查紀錄都留在本機
+/*
+!/.gitignore
+!/index.html
+!/app.js
+!/score.js
+!/style.css
+!/config.js
+!/sw.js
+!/manifest.webmanifest
+!/icons/
+!/img/
